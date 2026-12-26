@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<!--
+  أفكاري — تطبيق ويب بملف واحد (PWA). مفيش سيرفر، مفيش مكتبات خارجية، وكل البيانات محفوظة على الجهاز في localStorage.
+  التركيب على الآيفون: ارفع الملف على أي استضافة HTTPS باسم index.html، افتحه في سفاري، وبعدين زرار المشاركة > إضافة إلى الشاشة الرئيسية.
+  مفتاح التخزين: afkary.v1
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أفكاري</title>
+<meta name="theme-color" content="#0b0d12">
+<meta name="description" content="دفتر أفكار صوتي: بتتكلم والفكرة بتتحفظ على جهازك.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="أفكاري">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d12'/%3E%3Ccircle cx='32' cy='27' r='13' fill='%23f2b53d'/%3E%3Crect x='26' y='41' width='12' height='5' rx='2.5' fill='%23f2b53d'/%3E%3Crect x='28' y='49' width='8' height='4' rx='2' fill='%23f2b53d'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACM0lEQVR42u3dsQ3CQBBE0c1PJPRD2TRGBTRAgGSMb2ef9CsYvQTb3NW63aWPlQkEh+AQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfg2KvX8/FlcAABykgcx03MVFJYIDIOx9ksJhApLBCZguMqGZE+CgtEwnHsIyPJR5HBRyyOPWVk+Cgy+AjEsb+M7j6KDD6icPSS0ddHkcEHHHCk4+gro6OPIoMPOODIxZEho5cPOOBojiNJRiMfcMABBxyROPJkdPEBBxxwwJGHI1VGCx9wwAEHHHDAAQcc43Fky9jfBxxwwAEHHHDAAQcccMABBxxwwAEHHHx4QgoHHHDAAQcccMDhG1Iy4IADDjjggAMOPvwdEg44+HA+BxxwOBOMDDjgGIJjOYcUjlQf7aaGA44gHMutCXAk+Wg6spuayIADjlE4lgsA4ejro/u2bqTGIh3Hcpc9HPv7SNozCse1RPKWDMRxiY/IGTNx/JNI8IDJOM4mEj9dPo6fK5mz2CAcR6DMXGkoDsEhOASH4Oj3HAwOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444BAcgkNwCA7BEf0rBg444IADDjjggAMOOOCAAw444IADDjjggAMOOOTdigSH4BAcgkNwCA7BITgEh+CQ4BAcgkNwCA7BITgEh+AQHBIcgkNwCA7BITgEh+AQHIJDw3sDP3A3/5EcANEAAAAASUVORK5CYII=">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22%D8%A3%D9%81%D9%83%D8%A7%D8%B1%D9%8A%22%2C%20%22short_name%22%3A%20%22%D8%A3%D9%81%D9%83%D8%A7%D8%B1%D9%8A%22%2C%20%22start_url%22%3A%20%22.%22%2C%20%22scope%22%3A%20%22.%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22orientation%22%3A%20%22portrait%22%2C%20%22background_color%22%3A%20%22%230b0d12%22%2C%20%22theme_color%22%3A%20%22%230b0d12%22%2C%20%22dir%22%3A%20%22rtl%22%2C%20%22lang%22%3A%20%22ar%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage%2Fpng%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAACM0lEQVR42u3dsQ3CQBBE0c1PJPRD2TRGBTRAgGSMb2ef9CsYvQTb3NW63aWPlQkEh%2BAQHIJDcAgOwSE4BIfgkOAQHIJDcAgOwSE4BIfgEBwSHIJDcAgOwSE4BIfgEByCQ4JDcAgOwSE4BIfg2KvX8%2FFlcAABykgcx03MVFJYIDIOx9ksJhApLBCZguMqGZE%2BCgtEwnHsIyPJR5HBRyyOPWVk%2BCgy%2BAjEsb%2BM7j6KDD6icPSS0ddHkcEHHHCk4%2Bgro6OPIoMPOODIxZEho5cPOOBojiNJRiMfcMABBxyROPJkdPEBBxxwwJGHI1VGCx9wwAEHHHDAAQcc43Fky9jfBxxwwAEHHHDAAQcccMABBxxwwAEHHHx4QgoHHHDAAQcccMDhG1Iy4IADDjjggAMOPvwdEg44%2BHA%2BBxxwOBOMDDjgGIJjOYcUjlQf7aaGA44gHMutCXAk%2BWg6spuayIADjlE4lgsA4ejro%2Fu2bqTGIh3Hcpc9HPv7SNozCse1RPKWDMRxiY%2FIGTNx%2FJNI8IDJOM4mEj9dPo6fK5mz2CAcR6DMXGkoDsEhOASH4Oj3HAwOOOCAAw444IADDjjggAMOOOCAAw444IADDjjggAMOOOCAAw444BAcgkNwCA7BEf0rBg444IADDjjggAMOOOCAAw444IADDjjggAMOOOTdigSH4BAcgkNwCA7BITgEh%2BCQ4BAcgkNwCA7BITgEh%2BAQHBIcgkNwCA7BITgEh%2BAQHIJDw3sDP3A3%2F5EcANEAAAAASUVORK5CYII%3D%22%2C%20%22sizes%22%3A%20%22180x180%22%2C%20%22type%22%3A%20%22image%2Fpng%22%2C%20%22purpose%22%3A%20%22any%22%7D%5D%7D">
+<style>
+:root{
+  --bg:#0b0d12;
+  --card:#161a22;
+  --card-2:#1d222c;
+  --line:#272e3b;
+  --fg:#eef1f7;
+  --muted:#98a2b3;
+  --accent:#f2b53d;
+  --accent-ink:#221703;
+  --danger:#ff6b6b;
+  --ok:#3ddc84;
+  --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Geeza Pro","Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;
+  font-size:19px;
+  line-height:1.65;
+  -webkit-text-size-adjust:100%;
+  height:100%;
+  overflow:hidden;
+}
+.app{
+  max-width:620px;margin:0 auto;width:100%;
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+}
+#scroller{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;
+  padding:0 16px 20px;
+}
+
+/* ===== header ===== */
+header{
+  flex:0 0 auto;
+  padding:calc(14px + env(safe-area-inset-top,0px)) 16px 10px;
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+}
+header h1{font-size:30px;margin:0;letter-spacing:0}
+header .count{color:var(--muted);font-size:16px;white-space:nowrap}
+
+/* ===== composer ===== */
+.composer{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:14px;
+  margin-bottom:16px;
+}
+.composer textarea{
+  width:100%;
+  min-height:104px;
+  resize:vertical;
+  background:var(--card-2);
+  color:var(--fg);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:14px;
+  font:inherit;
+  line-height:1.6;
+  outline:none;
+}
+.composer textarea:focus{border-color:var(--accent)}
+.composer textarea::placeholder{color:#6f7a8b}
+.composer-actions{display:flex;gap:10px;margin-top:12px}
+.composer-actions button{flex:1}
+
+button{
+  font:inherit;
+  font-weight:700;
+  border:0;
+  border-radius:14px;
+  padding:16px 18px;
+  min-height:56px;
+  cursor:pointer;
+  color:var(--fg);
+  background:var(--card-2);
+  border:1px solid var(--line);
+  transition:transform .08s ease, background .15s ease;
+}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.ghost{background:transparent}
+button.danger{color:var(--danger);border-color:#43272c}
+button[disabled]{opacity:.45;cursor:default}
+
+.hint{color:var(--muted);font-size:16px;margin:10px 2px 0;line-height:1.55}
+
+/* ===== mic ===== */
+.mic-bar{
+  flex:0 0 auto;
+  padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));
+  background:var(--bg);
+  border-top:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+}
+#micBtn{
+  width:118px;height:118px;border-radius:50%;
+  background:var(--accent);color:var(--accent-ink);
+  border:0;font-size:20px;font-weight:800;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:0 10px 30px rgba(242,181,61,.28);
+}
+#micBtn .mic-icon{width:40px;height:40px;display:block}
+#micBtn.listening{
+  background:var(--danger);color:#fff;
+  box-shadow:0 0 0 0 rgba(255,107,107,.6);
+  animation:pulse 1.6s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(255,107,107,.55)}
+  70%{box-shadow:0 0 0 26px rgba(255,107,107,0)}
+  100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}
+}
+.mic-label{font-size:15px;color:var(--muted);text-align:center;min-height:22px;padding:0 8px}
+
+/* ===== search ===== */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{
+  width:100%;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:14px;
+  color:var(--fg);
+  font:inherit;
+  padding:14px 16px;
+  min-height:54px;
+  outline:none;
+}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap input::placeholder{color:#6f7a8b}
+
+/* ===== list ===== */
+#list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:16px;
+}
+.card-text{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  font-size:20px;
+  margin:0 0 10px;
+}
+.card-meta{color:var(--muted);font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;gap:10px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap}
+.card-actions button{
+  padding:11px 14px;min-height:48px;font-size:16px;font-weight:600;border-radius:12px;flex:1 1 0;min-width:84px;
+}
+.card-actions .copy{color:var(--accent)}
+.card-edit{width:100%;min-height:120px;background:var(--card-2);border:1px solid var(--accent);border-radius:14px;color:var(--fg);font:inherit;padding:12px;outline:none;resize:vertical}
+.confirm-box{
+  background:var(--card-2);border:1px solid #43272c;border-radius:14px;padding:12px;margin-top:10px;
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+}
+.confirm-box p{margin:0;flex:1 1 100%;color:var(--fg);font-size:17px}
+.confirm-box button{flex:1 1 0;min-height:48px;padding:10px}
+
+.empty{
+  text-align:center;color:var(--muted);padding:40px 16px;border:1px dashed var(--line);border-radius:var(--radius);
+}
+.empty strong{display:block;color:var(--fg);font-size:20px;margin-bottom:6px}
+
+footer{margin:26px 0 10px;display:flex;flex-direction:column;gap:10px}
+footer button{width:100%}
+
+/* ===== banner ===== */
+#banner{
+  background:#3a2410;border:1px solid #6b4416;color:#ffd9a1;
+  border-radius:14px;padding:12px 14px;font-size:16px;margin-bottom:14px;line-height:1.55;
+}
+[hidden]{display:none !important}
+
+/* ===== export panel ===== */
+.sheet{
+  position:fixed;inset:0;background:rgba(5,7,10,.82);
+  display:flex;align-items:flex-end;justify-content:center;z-index:20;padding:16px;
+}
+.sheet-inner{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  width:100%;max-width:620px;padding:16px;display:flex;flex-direction:column;gap:10px;
+  max-height:86vh;
+}
+.sheet h2{margin:0;font-size:20px}
+.sheet textarea{
+  flex:1;min-height:220px;background:var(--card-2);color:var(--fg);border:1px solid var(--line);
+  border-radius:14px;padding:12px;font:inherit;font-size:16px;outline:none;resize:none;white-space:pre;
+}
+.sheet-actions{display:flex;gap:8px}
+.sheet-actions button{flex:1}
+
+#toast{
+  position:fixed;inset-inline:0;bottom:calc(var(--mic-h, 160px) + 16px);
+  display:flex;justify-content:center;pointer-events:none;z-index:30;
+}
+#toast span{
+  background:var(--ok);color:#04220f;font-weight:700;font-size:16px;padding:10px 18px;border-radius:999px;
+  opacity:0;transform:translateY(8px);transition:opacity .18s ease, transform .18s ease;
+}
+#toast.show span{opacity:1;transform:translateY(0)}
+
+@media (max-width:359px){
+  header h1{font-size:26px}
+  .composer-actions button{padding:14px 10px;font-size:17px}
+  #micBtn{width:104px;height:104px;font-size:18px}
+  .card-actions button{font-size:15px;padding:10px 8px;min-width:70px}
+}
+
+@media (min-width:720px){
+  body{font-size:20px}
+  .app{border-inline:1px solid var(--line)}
+  #scroller{padding:0 20px 24px}
+  header{padding-inline:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <h1>أفكاري</h1>
+    <div class="count" id="count"></div>
+  </header>
+
+  <main id="scroller">
+  <div id="banner" hidden></div>
+
+  <section class="composer" aria-label="فكرة جديدة">
+    <textarea id="draft" placeholder="اكتب فكرتك هنا…" aria-label="نص الفكرة"></textarea>
+    <div class="composer-actions">
+      <button type="button" class="primary" id="saveBtn">احفظ الفكرة</button>
+      <button type="button" class="ghost" id="clearBtn">امسح</button>
+    </div>
+    <p class="hint" id="typeHint" hidden>الميك في كيبورد الآيفون بيكتب بالعربي: دوس على أيقونة الميك في الكيبورد واتكلم.</p>
+  </section>
+
+  <div class="search-wrap">
+    <input id="search" type="search" placeholder="دوّر في أفكارك" aria-label="بحث في الأفكار">
+  </div>
+
+  <ul id="list"></ul>
+
+  <div class="empty" id="empty">
+    <strong id="emptyTitle">لسه مفيش أفكار</strong>
+    <span id="emptyBody">اتكلم أو اكتب أول فكرة، وهتلاقيها هنا بوقتها.</span>
+  </div>
+
+  <footer>
+    <button type="button" id="exportBtn">صدّر كل الأفكار (ملف نصي)</button>
+  </footer>
+  </main>
+
+  <div class="mic-bar" id="micBar">
+    <button type="button" id="micBtn" aria-label="سجّل فكرة بالصوت">
+      <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3Z" fill="currentColor"/>
+        <path d="M6.5 11.5a5.5 5.5 0 0 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M12 17v3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span id="micBtnText">اتكلم</span>
+    </button>
+    <div class="mic-label" id="micLabel" aria-live="polite">دوس واتكلم، ودوس تاني لما تخلص</div>
+  </div>
+
+</div>
+
+<div class="sheet" id="exportSheet" hidden>
+  <div class="sheet-inner" role="dialog" aria-label="تصدير الأفكار">
+    <h2>نسخة نصية من كل أفكارك</h2>
+    <textarea id="exportText" readonly></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="primary" id="exportCopy">انسخ الكل</button>
+      <button type="button" class="ghost" id="exportClose">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><span id="toastText"></span></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var KEY = "afkary.v1";
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+  var state = {
+    ideas: [],
+    query: "",
+    storageOK: true,
+    listening: false,
+    recognition: null,
+    editingId: null,
+    confirmId: null
+  };
+
+  var memoryFallback = [];
+
+  /* ---------- storage ---------- */
+
+  function readStore() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter(function (it) {
+        return it && typeof it.text === "string" && it.text.trim();
+      });
+    } catch (err) {
+      state.storageOK = false;
+      return memoryFallback.slice();
+    }
+  }
+
+  function writeStore() {
+    var list = state.ideas;
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(list));
+      return true;
+    } catch (err) {
+      state.storageOK = false;
+      memoryFallback = list.slice();
+      showStorageBanner();
+      return false;
+    }
+  }
+
+  function newId() {
+    return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- helpers ---------- */
+
+  function $(sel) { return document.querySelector(sel); }
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    var now = new Date();
+    var time;
+    try {
+      time = new Intl.DateTimeFormat("ar-EG", { hour: "2-digit", minute: "2-digit" }).format(d);
+    } catch (e) {
+      time = d.getHours() + ":" + ("0" + d.getMinutes()).slice(-2);
+    }
+    var sameDay = d.toDateString() === now.toDateString();
+    var yest = new Date(now.getTime() - 86400000);
+    var isYesterday = d.toDateString() === yest.toDateString();
+    var day;
+    if (sameDay) {
+      day = "النهاردة";
+    } else if (isYesterday) {
+      day = "امبارح";
+    } else {
+      try {
+        day = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", year: "numeric" }).format(d);
+      } catch (e2) {
+        day = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+      }
+    }
+    return day + " · " + time;
+  }
+
+  function setMicLabel(text) {
+    var node = $("#micLabel");
+    if (node) node.textContent = text;
+    syncMicSpace();
+  }
+
+  function syncMicSpace() {
+    var bar = document.getElementById("micBar");
+    if (!bar) return;
+    var h = bar.hidden ? 0 : Math.round(bar.getBoundingClientRect().height);
+    document.documentElement.style.setProperty("--mic-h", h + "px");
+  }
+
+  function showStorageBanner() {
+    var banner = $("#banner");
+    if (!banner) return;
+    banner.hidden = false;
+    banner.textContent = "التخزين المحلي مش متاح في المكان ده، فأي فكرة هتضيع لما تقفل الصفحة. افتح التطبيق من سفاري على الآيفون عشان تتحفظ.";
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    $("#toastText").textContent = msg;
+    $("#toast").classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      $("#toast").classList.remove("show");
+    }, 1800);
+  }
+
+  function copyText(text) {
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(fallback);
+    }
+    return Promise.resolve(fallback());
+  }
+
+  /* ---------- rendering ---------- */
+
+  function visibleIdeas() {
+    var q = state.query.trim().toLowerCase();
+    var list = state.ideas.slice().sort(function (a, b) { return b.ts - a.ts; });
+    if (!q) return list;
+    return list.filter(function (it) { return it.text.toLowerCase().indexOf(q) !== -1; });
+  }
+
+  function arabicNumber(n) {
+    try {
+      return new Intl.NumberFormat("ar-EG").format(n);
+    } catch (e) {
+      return String(n);
+    }
+  }
+
+  function countLabel(n) {
+    if (n === 0) return "";
+    if (n === 1) return "فكرة واحدة";
+    if (n === 2) return "فكرتين";
+    if (n <= 10) return arabicNumber(n) + " أفكار";
+    return arabicNumber(n) + " فكرة";
+  }
+
+  function renderCount() {
+    $("#count").textContent = countLabel(state.ideas.length);
+  }
+
+  function render() {
+    var list = $("#list");
+    list.textContent = "";
+    var items = visibleIdeas();
+
+    renderCount();
+
+    if (items.length === 0) {
+      var searching = state.query.trim() !== "" && state.ideas.length > 0;
+      $("#emptyTitle").textContent = searching ? "مفيش نتايج للبحث" : "لسه مفيش أفكار";
+      $("#emptyBody").textContent = searching
+        ? "جرّب كلمة تانية."
+        : "اتكلم أو اكتب أول فكرة، وهتلاقيها هنا بوقتها.";
+      $("#empty").hidden = false;
+      return;
+    }
+    $("#empty").hidden = true;
+
+    items.forEach(function (idea) {
+      var li = el("li", "card");
+      li.setAttribute("data-id", idea.id);
+
+      if (state.editingId === idea.id) {
+        var ta = el("textarea", "card-edit");
+        ta.value = idea.text;
+        ta.setAttribute("aria-label", "تعديل الفكرة");
+        li.appendChild(ta);
+
+        var editActions = el("div", "card-actions");
+        editActions.style.marginTop = "10px";
+        var save = el("button", "primary", "حفظ");
+        save.type = "button";
+        save.addEventListener("click", function () { saveEdit(idea.id, ta.value); });
+        var cancel = el("button", "ghost", "إلغاء");
+        cancel.type = "button";
+        cancel.addEventListener("click", function () {
+          state.editingId = null;
+          render();
+        });
+        editActions.appendChild(save);
+        editActions.appendChild(cancel);
+        li.appendChild(editActions);
+        list.appendChild(li);
+        setTimeout(function () { ta.focus(); }, 0);
+        return;
+      }
+
+      var p = el("p", "card-text", idea.text);
+      li.appendChild(p);
+
+      var meta = el("div", "card-meta");
+      meta.appendChild(el("span", null, fmtTime(idea.ts)));
+      if (idea.edited) meta.appendChild(el("span", null, "متعدّلة"));
+      li.appendChild(meta);
+
+      var actions = el("div", "card-actions");
+
+      var copyBtn = el("button", "copy", "نسخ");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", function () {
+        copyText(idea.text).then(function (ok) {
+          toast(ok ? "اتنسخت" : "النسخ مش متاح، حدّد النص بإيدك");
+        });
+      });
+
+      var editBtn = el("button", null, "تعديل");
+      editBtn.type = "button";
+      editBtn.addEventListener("click", function () {
+        state.editingId = idea.id;
+        state.confirmId = null;
+        render();
+      });
+
+      var delBtn = el("button", "danger", "حذف");
+      delBtn.type = "button";
+      delBtn.addEventListener("click", function () {
+        state.confirmId = idea.id;
+        state.editingId = null;
+        render();
+      });
+
+      actions.appendChild(copyBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      li.appendChild(actions);
+
+      if (state.confirmId === idea.id) {
+        var box = el("div", "confirm-box");
+        box.appendChild(el("p", null, "متأكد إنك عايز تحذف الفكرة دي؟"));
+        var yes = el("button", "danger", "أيوه احذف");
+        yes.type = "button";
+        yes.addEventListener("click", function () { removeIdea(idea.id); });
+        var no = el("button", "ghost", "لا، خلاص");
+        no.type = "button";
+        no.addEventListener("click", function () {
+          state.confirmId = null;
+          render();
+        });
+        box.appendChild(yes);
+        box.appendChild(no);
+        li.appendChild(box);
+      }
+
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- actions ---------- */
+
+  function addIdea(text) {
+    var clean = String(text || "").replace(/\s+$/g, "").replace(/^\s+/g, "");
+    if (!clean) {
+      toast("مفيش كلام يتحفظ");
+      return false;
+    }
+    state.ideas.push({ id: newId(), text: clean, ts: Date.now(), edited: false });
+    writeStore();
+    render();
+    return true;
+  }
+
+  function saveEdit(id, text) {
+    var clean = String(text || "").replace(/\s+$/g, "").replace(/^\s+/g, "");
+    if (!clean) {
+      toast("الفكرة مش ممكن تفضل فاضية");
+      return;
+    }
+    var idea = state.ideas.filter(function (it) { return it.id === id; })[0];
+    if (!idea) return;
+    idea.text = clean;
+    idea.edited = true;
+    state.editingId = null;
+    writeStore();
+    render();
+    toast("اتحفظت");
+  }
+
+  function removeIdea(id) {
+    state.ideas = state.ideas.filter(function (it) { return it.id !== id; });
+    state.confirmId = null;
+    writeStore();
+    render();
+    toast("اتحذفت");
+  }
+
+  function exportText() {
+    var items = state.ideas.slice().sort(function (a, b) { return a.ts - b.ts; });
+    var lines = ["أفكاري — " + items.length + " فكرة", ""];
+    items.forEach(function (it, i) {
+      var d = new Date(it.ts);
+      var stamp;
+      try {
+        stamp = new Intl.DateTimeFormat("ar-EG", {
+          day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"
+        }).format(d);
+      } catch (e) {
+        stamp = d.toLocaleString();
+      }
+      lines.push((i + 1) + ") " + stamp);
+      lines.push(it.text);
+      lines.push("");
+    });
+    return lines.join("\n");
+  }
+
+  function downloadExport() {
+    var text = exportText();
+    var ok = false;
+    try {
+      var blob = new Blob(["\ufeff" + text], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "afkary-" + new Date().toISOString().slice(0, 10) + ".txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      ok = true;
+    } catch (e) {
+      ok = false;
+    }
+    $("#exportText").value = text;
+    $("#exportSheet").hidden = false;
+    if (!ok) toast("التحميل مش متاح هنا، انسخ النص");
+  }
+
+  /* ---------- speech ---------- */
+
+  var IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  function setupSpeech() {
+    if (!SR) {
+      $("#micBar").hidden = true;
+      $("#typeHint").hidden = false;
+      return;
+    }
+    var rec = new SR();
+    rec.lang = "ar-EG";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    var finalText = "";
+
+    rec.onstart = function () {
+      state.listening = true;
+      finalText = $("#draft").value;
+      $("#micBtn").classList.add("listening");
+      $("#micBtnText").textContent = "بيسمع";
+      setMicLabel("اتكلم عادي… ودوس تاني لما تخلص");
+    };
+
+    rec.onresult = function (event) {
+      var interim = "";
+      for (var i = event.resultIndex; i < event.results.length; i++) {
+        var res = event.results[i];
+        if (res.isFinal) {
+          finalText += (finalText ? " " : "") + res[0].transcript;
+        } else {
+          interim += res[0].transcript;
+        }
+      }
+      $("#draft").value = (finalText + (interim ? " " + interim : "")).replace(/\s+/g, " ").trim();
+    };
+
+    rec.onerror = function (event) {
+      var code = event && event.error ? event.error : "unknown";
+      var msg = "حصلت مشكلة في الميك";
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        msg = "الميك مش مسموح. افتح إعدادات المتصفح واسمح بالميك، أو اكتب الفكرة بإيدك.";
+      } else if (code === "no-speech") {
+        msg = "مسمعتش حاجة. جرّب تاني.";
+      } else if (code === "audio-capture") {
+        msg = "مفيش ميك متاح على الجهاز ده.";
+      } else if (code === "network") {
+        msg = "تحويل الكلام محتاج إنترنت ومالقاش اتصال.";
+      }
+      setMicLabel(msg);
+    };
+
+    rec.onend = function () {
+      state.listening = false;
+      $("#micBtn").classList.remove("listening");
+      $("#micBtnText").textContent = "اتكلم";
+      var text = $("#draft").value.trim();
+      if (text) {
+        if (addIdea(text)) {
+          $("#draft").value = "";
+          setMicLabel("اتحفظت. دوس تاني لأي فكرة جديدة");
+        }
+      } else {
+        setMicLabel("دوس واتكلم، ودوس تاني لما تخلص");
+      }
+    };
+
+    state.recognition = rec;
+  }
+
+  function toggleMic() {
+    var rec = state.recognition;
+    if (!rec) return;
+    if (state.listening) {
+      try { rec.stop(); } catch (e) {}
+      return;
+    }
+    try {
+      rec.start();
+    } catch (e) {
+      setMicLabel("الميك مش راضي يبدأ. جرّب تقفل الصفحة وتفتحها تاني.");
+    }
+  }
+
+  /* ---------- wiring ---------- */
+
+  function boot() {
+    state.ideas = readStore();
+    if (!state.storageOK) showStorageBanner();
+
+    $("#saveBtn").addEventListener("click", function () {
+      if (addIdea($("#draft").value)) {
+        $("#draft").value = "";
+        toast("اتحفظت");
+      }
+    });
+
+    $("#clearBtn").addEventListener("click", function () {
+      $("#draft").value = "";
+      $("#draft").focus();
+    });
+
+    $("#draft").addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        $("#saveBtn").click();
+      }
+    });
+
+    $("#search").addEventListener("input", function (e) {
+      state.query = e.target.value;
+      render();
+    });
+
+    $("#exportBtn").addEventListener("click", downloadExport);
+    $("#exportClose").addEventListener("click", function () {
+      $("#exportSheet").hidden = true;
+    });
+    $("#exportCopy").addEventListener("click", function () {
+      copyText($("#exportText").value).then(function (ok) {
+        toast(ok ? "اتنسخ كله" : "النسخ مش متاح");
+      });
+    });
+
+    $("#micBtn").addEventListener("click", toggleMic);
+
+    setupSpeech();
+    syncMicSpace();
+    window.addEventListener("resize", syncMicSpace);
+    window.addEventListener("orientationchange", syncMicSpace);
+    if (window.ResizeObserver) {
+      try { new ResizeObserver(syncMicSpace).observe(document.getElementById("micBar")); } catch (e) {}
+    }
+    if (IS_IOS) {
+      var hint = $("#typeHint");
+      hint.hidden = false;
+      hint.textContent = SR
+        ? "لو الميك مش راضي يشتغل، دوس على أيقونة الميك في كيبورد الآيفون واتكلم."
+        : "الميك في كيبورد الآيفون بيكتب بالعربي: دوس على أيقونة الميك في الكيبورد واتكلم.";
+    }
+    render();
+
+    window.__afkary = {
+      addIdea: addIdea,
+      removeIdea: removeIdea,
+      saveEdit: saveEdit,
+      exportText: exportText,
+      getIdeas: function () { return state.ideas.slice(); },
+      state: state,
+      storageOK: function () { return state.storageOK; }
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
